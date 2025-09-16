@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Libro Digital de Poemas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Libre+Baskerville&display=swap');
+
+  /* Estilos generales */
+  body {
+    margin: 0;
+    background: #f5e9d3 url('https://img.freepik.com/fotos-premium/textura-papel-pergamino-antiguo-grunge_118047-18894.jpg?w=2000') repeat;
+    font-family: 'Libre Baskerville', serif;
+    color: #4b3b2b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Contenedor principal */
+  #app {
+    max-width: 700px;
+    margin: 20px auto 40px;
+    background: rgba(255, 248, 230, 0.9);
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 30px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Portada */
+  #cover {
+    text-align: center;
+    padding: 80px 20px;
+    border: 5px solid #a67c00;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #d9c29d, #b28c00);
+    box-shadow: inset 0 0 30px #f7e8a4;
+  }
+
+  #cover h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 4rem;
+    color: #4b3b2b;
+    text-shadow: 1px 1px 2px #a67c00;
+    margin-bottom: 10px;
+  }
+
+  #cover h2 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    color: #5a4a2a;
+  }
+
+  /* Índice */
+  #index {
+    margin-bottom: 30px;
+  }
+
+  #index h3 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    text-align: center;
+    color: #6b4f1a;
+  }
+
+  #index ul {
+    list-style: none;
+    padding: 0;
+    max-height: 250px;
+    overflow-y: auto;
+    border: 1px solid #a67c00;
+    border-radius: 8px;
+    background: #f9f1d1;
+  }
+
+  #index li {
+    padding: 10px 15px;
+    border-bottom: 1px solid #a67c00;
+    cursor: pointer;
+    position: relative;
+    font-weight: 600;
+  }
+
+  #index li:last-child {
+    border-bottom: none;
+  }
+
+  #index li:hover {
+    background: #f0d87d;
+  }
+
+  /* Poema */
+  #poem-container {
+    position: relative;
+    min-height: 300px;
+    padding: 20px 30px;
+    border: 3px solid #a67c00;
+    border-radius: 15px;
+    background: #f9f1d1 url('https://tse3.mm.bing.net/th/id/OIP.-aQKz9_YVruh3f0bkW7P1QAAAA?pid=ImgDet&w=450&h=600&rs=1&o=7&rm=3') repeat;
+    box-shadow: inset 0 0 20px #d4b94f;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #4b3b2b;
+    overflow: hidden;
+  }
+
+  #poem-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    text-align: center;
+    color: #6b4f1a;
+  }
+
+  #poem-text {
+    white-space: pre-wrap;
+    text-align: center;
+  }
+
+  /* Navegación */
+  #navigation {
+    margin-top: 30px;
+    text-align: center;
+  }
+
+  button {
+    background: #a67c00;
+    border: none;
+    color: #fff8dc;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 10px 25px;
+    margin: 0 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #6b4f1a;
+    transition: background 0.3s ease;
+  }
+
+  button:disabled {
+    background: #d9c29d;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  button:hover:not(:disabled) {
+    background: #b28c00;
+  }
+
+  /* Pie de página */
+  footer {
+    text-align: center;
+    font-style: italic;
+    color: #6b4f1a;
+    font-weight: 600;
+    margin-top: auto;
+    padding: 15px 10px;
+    border-top: 1px solid #a67c00;
+    background: #f5e9d3;
+  }
+
+  /* Animación transición */
+  .fade-enter {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  .fade-enter-active {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-exit {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .fade-exit-active {
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Portada -->
+  <div id="cover">
+    <h1>Versos del Tiempo</h1>
+    <h2>Un poema por día, hasta el último suspiro del año</h2>
+    <button id="start-btn" style="margin-top: 40px; font-size: 1.2rem; padding: 12px 30px; cursor:pointer;">Entrar al libro</button>
+  </div>
+
+  <!-- Índice -->
+  <div id="index" style="display: none;">
+    <h3>Índice de Poemas</h3>
+    <ul id="poem-list"></ul>
+  </div>
+
+  <!-- Contenedor de poema -->
+  <div id="poem-container" style="display: none;">
+    <div id="poem-title"></div>
+    <div id="poem-text"></div>
+  </div>
+
+  <!-- Navegación -->
+  <div id="navigation" style="display: none;">
+    <button id="prev-btn">Anterior</button>
+    <button id="next-btn">Siguiente</button>
+  </div>
+
+</div>
+
+<footer>
+  Un poema por día, hasta el último suspiro del año
+</footer>
+
+<script>
+  // Datos de poemas
+  const poems = [
+    {
+      title: "Misterio intocable",
+      text: `Eres un misterio que no toco,
+pero que habita en cada desvelo.
+La distancia levanta muros,
+y aun así me pierdo en tu reflejo.
+Nunca he rozado tu piel,
+ni sé del calor de tu aliento,
+pero siento que el destino
+te sembró en lo más profundo de mi pecho.`
+    },
+    {
+      title: "Pasos inventados",
+      text: `No conozco el eco de tus pasos,
+pero mi alma los imagina.
+Te invento cruzando mis días,
+como si el suelo te trajera hacia mí.
+Eres el silencio que llena mis horas,
+la huella que no desaparece,
+y aunque no camines en mi mundo,
+yo camino contigo en el mío.`
+    },
+    {
+      title: "Milagro eterno",
+      text: `Te pienso con la fe de un niño,
+con la calma de quien espera milagros.
+Si nunca llego a tocar tu rostro,
+igual serás mi verdad y mi encanto.
+La distancia no apaga lo que siento,
+solo lo hace más eterno.
+No hay ausencia que borre tu nombre,
+ni tiempo que borre este anhelo.`
+    },
+     {
+      title: "Besos de lluvia",
+      text: `La lluvia cae sobre mis hombros,
+y en cada gota me parece tu voz.
+Tu ausencia moja mi memoria,
+pero también florece en mi interior.
+Te beso sin tocar tus labios,
+te abrazo sin cerrar mis brazos,
+y en medio del ruido del mundo
+solo escucho la melodía de pensarte.`
+    },
+     {
+      title: "Cartas en el aire",
+      text: `He escrito cartas al viento,
+con tu nombre en cada palabra.
+No sé si llegan hasta tus manos,
+pero sé que acarician tu alma.
+La distancia se vuelve testigo
+de este amor sin medida,
+y aunque el aire no tenga fronteras,
+mi corazón ya te eligió como destino.`
+    },
+     {
+      title: "Brisa sin permiso",
+      text: `Quisiera ser aire en tu cuarto,
+colarme sin pedir permiso,
+acariciar tu rostro cansado,
+y calmar tus pensamientos heridos.
+Ser brisa que nunca se marcha,
+susurrarte secretos al oído,
+y recordarte que, aunque no esté contigo,
+te abrazo en cada soplo de vida.`
+    },
+       {
+      title: "Semillas de abrazos",
+      text: `En mi pecho guardo semillas de abrazos,
+esperando la tierra de tus brazos.
+Son promesas que nunca marchitan,
+porque viven del agua de mis sueños.
+El día que la vida nos cruce,
+florecerán en una primavera eterna,
+y cada pétalo será testigo
+del amor que creció en la distancia.`
+    },
+       {
+      title: "Distancia más corta",
+      text: `Aunque no te toco, te siento,
+como se siente el sol tras las nubes.
+Eres la distancia más corta,
+entre lo imposible y lo cierto.
+Me acerco a ti con cada palabra,
+me acerco a ti con cada silencio,
+y aunque el mundo nos mantenga lejos,
+mi corazón nunca se aleja de ti.`
+    },
+       {
+      title: "Orillas que se miran",
+      text: `Somos dos orillas que se buscan,
+con un río inmenso en medio.
+El agua nos mantiene separados,
+pero en sus ondas viajan mis versos.
+Sé que lees lo que te envío,
+aunque nunca me hayas tocado,
+porque tus ojos cruzan la distancia
+y me devuelven la esperanza.`
+    },
+       {
+      title: "Sombras que acompañan",
+      text: `Cuando la noche se derrama en mi ventana,
+pienso en ti como un faro lejano.
+No estás, y aun así caminas conmigo,
+como sombra fiel que nunca me abandona.
+Entre estrellas dibujo tu nombre,
+y cada silueta se vuelve tu reflejo.
+Aunque la distancia sea eterna,
+tu sombra me acompaña hasta el amanecer.`
+    },
+       {
+      title: "Mirada inventada",
+      text: `Nunca he visto tus ojos de cerca,
+y aun así los sueño cada día.
+Los invento con destellos de luna,
+los pinto con matices de nostalgia.
+En mis noches me miran sin prisa,
+como si supieran lo que callo.
+Esa mirada inventada me salva,
+aunque viva solo en mi imaginación.`
+    },
+       {
+      title: "Promesa callada",
+      text: `Entre silencios te hago promesas,
+que guardo en el cofre de mis pensamientos.
+No te he tocado ni una sola vez,
+y sin embargo eres mi verdad más cierta.
+La distancia no rompe mi fe,
+solo fortalece lo que siento.
+Prometo esperarte en los días grises,
+y sonreír contigo en los días claros.`
+    },
+       {
+      title: "Susurros del viento",
+      text: `Cuando el viento acaricia mi rostro,
+imagino que me trae tu voz.
+Susurra palabras que nunca escuché,
+pero que parecen nacidas de tu boca.
+Quizás el aire guarde secretos,
+quizás me entregue tu aliento perdido.
+Y aunque no hayas estado conmigo,
+el viento me convence de que existes.`
+    },
+       {
+      title: "Puente invisible",
+      text: `He tendido un puente invisible hacia ti,
+hecho de letras, sueños y nostalgias.
+No hay río ni mar que lo derribe,
+porque se sostiene en la fe del corazón.
+Camino sobre él cada día,
+aunque nunca llegue a tocar tu orilla.
+Y si alguna vez tropiezo,
+sé que tu recuerdo me levantará.`
+    },
+       {
+      title: "Primer amanecer",
+      text: `Octubre llega con luz distinta,
+y pienso en ti al abrir mis ojos.
+Eres el primer amanecer que imagino,
+aunque nunca hayas estado en mi cama.
+Tu nombre florece en mi mente,
+como la aurora que pinta los cielos.
+Eres la promesa de cada día,
+un sol que nunca deja de brillar.`
+    },
+       {
+      title: "Huella secreta",
+      text: `No has tocado mi piel, lo sé,
+pero de algún modo ya dejaste huella.
+Tu nombre vive en mis pensamientos,
+como tatuaje grabado en silencio.
+Cada palabra que no te digo
+se convierte en un rastro eterno,
+y aunque nunca hayas estado conmigo,
+ya eres parte de lo que soy.`
+    },
+       {
+      title: "Ecos de ausencia",
+      text: `Tu ausencia grita en mis noches,
+pero también canta en mis días.
+El eco de lo que nunca pasó
+se vuelve compañía inesperada.
+Es dolor y también esperanza,
+es vacío y también memoria.
+Porque en el eco de tu ausencia,
+se esconde la música de un mañana.`
+    },
+       {
+      title: "Encuentro de almas",
+      text: `Quizás nunca cruce tu mano,
+quizás nunca roce tu piel.
+Pero sé que nuestras almas se buscan,
+como dos faroles en la misma oscuridad.
+El destino tiene caminos secretos,
+y en ellos ya nos reconocimos.
+Aunque no haya un encuentro físico,
+nuestras almas se abrazan cada día.`
+    },
+       {
+      title: "Susurro en la distancia",
+      text: `Aunque jamás mis labios rozaron tu piel,
+te pienso como brisa que acaricia en secreto.
+Cada noche te nombro sin decir palabra,
+y en mi pecho se enciende tu eco suave.
+No necesito tenerte para sentirte,
+pues tu esencia vive en mis pensamientos,
+como un susurro que jamás se apaga,
+dibujando ternura en mi soledad.`
+    },
+       {
+      title: "La espera que florece",
+      text: `En cada amanecer tu imagen me despierta,
+como un sol que no necesito mirar.
+Aunque no estés aquí, floreces en mi espera,
+llenando de vida lo que parecía vacío.
+Tu nombre crece en mí como semilla fiel,
+y aun sin tu cercanía, me sostengo.
+Quizá el destino juegue con los tiempos,
+pero yo confío en que un día coincidirás conmigo.`
+    },
+       {
+      title: "Mirada sin rostro",
+      text: `No conozco tus gestos en la cercanía,
+ni la forma exacta de tu risa al temblar.
+Sin embargo, te siento en mi alma,
+como quien adivina la luz tras la cortina.
+Mi corazón ve lo que mis ojos no han visto,
+y guarda tus huellas invisibles.
+Eres mirada sin rostro,
+pero con certeza de eternidad.`
+    },
+       {
+      title: "Cartas sin manos",
+      text: `Te escribo palabras que nunca tocan tus dedos,
+mensajes que vuelan sin llegar a tu piel.
+Y, sin embargo, sé que viajan a tu alma,
+como aves que reconocen su nido.
+No hace falta el papel ni la tinta,
+pues mi corazón traza lo que callo.
+Eres la carta perpetua que escribo,
+aun sabiendo que jamás la firmaré con un beso.`
+    },
+       {
+      title: "Caminos invisibles",
+      text: `Quizá andamos por sendas distintas,
+quizá los mapas no sepan unirnos.
+Pero mi alma te encuentra sin buscar,
+como corriente que halla su cauce.
+No importa la distancia ni los años,
+porque lo invisible también sostiene.
+Y en este viaje de días lejanos,
+te siento como destino constante.`
+    },
+       {
+      title: "El fuego sin tacto",
+      text: `No hace falta un roce para encender,
+pues mi corazón arde con tu memoria.
+Te pienso y el fuego despierta,
+como llama que no necesita madera.
+Tu ausencia no enfría mi deseo,
+sino que lo eleva hasta el cielo.
+Eres incendio lejano,
+y aun así, mi calor verdadero.`
+    },
+       {
+      title: "Tiempo suspendido",
+      text: `A veces creo que el reloj se detiene,
+cuando tu recuerdo se instala en mí.
+Es como si el mundo aguardara en silencio,
+para escuchar lo que siento sin voz.
+Tus horas son mis horas, aunque no lo sepas,
+y mi espera es también compañía.
+El tiempo se vuelve dulce espera,
+cuando sé que, en algún lugar, respiras tú.`
+    },
+       {
+      title: "El eco de tu nombre",
+      text: `Tu nombre es música que no cesa,
+un eco que danza dentro de mí.
+Lo repito en silencio, como plegaria,
+y siento que acaricia mi alma.
+Aunque nadie más lo escuche,
+yo me aferro a su melodía eterna.
+Tu nombre basta para encender,
+lo que ningún otro podría encender jamás.`
+    },
+       {
+      title: "Distancia habitada",
+      text: `La distancia no es vacío,
+sino un espacio que tú llenas.
+Cada kilómetro se vuelve puente,
+porque en mi corazón no hay frontera.
+Eres presencia sin cuerpo,
+pero con esencia que me abraza.
+La distancia se convierte en hogar,
+cuando tu recuerdo lo habita.`
+    },
+       {
+      title: "El sueño inalcanzable",
+      text: `Te sueño cada noche sin verte,
+te invento en los paisajes de mi mente.
+Y aunque sé que es un anhelo lejano,
+prefiero vivir en su dulzura.
+No importa si nunca toco tu mano,
+porque en mis sueños ya la sostengo.
+Eres el sueño que no alcanzo,
+y aun así, el más real que tengo.`
+    },
+       
+    // 👉 Aquí puedes seguir agregando más poemas sin duplicados
+  ];
+
+  let currentIndex = 0;
+
+  // Elementos DOM
+  const cover = document.getElementById('cover');
+  const startBtn = document.getElementById('start-btn');
+  const indexDiv = document.getElementById('index');
+  const poemList = document.getElementById('poem-list');
+  const poemContainer = document.getElementById('poem-container');
+  const poemTitle = document.getElementById('poem-title');
+  const poemText = document.getElementById('poem-text');
+  const navigation = document.getElementById('navigation');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+
+  // Construir índice
+  function buildIndex() {
+    poemList.innerHTML = '';
+    for (let i = 0; i < poems.length; i++) {
+      const li = document.createElement('li');
+      li.textContent = poems[i].title;
+      li.addEventListener('click', () => {
+        currentIndex = i;
+        showPoem(currentIndex);
+        showPoemView();
+      });
+      poemList.appendChild(li);
+    }
+  }
+
+  // Mostrar poema
+  function showPoem(i) {
+    poemContainer.classList.remove('fade-enter-active');
+    poemContainer.classList.add('fade-exit-active');
+
+    setTimeout(() => {
+      poemTitle.textContent = poems[i].title;
+      poemText.textContent = poems[i].text;
+
+      updateNavigationButtons();
+
+      poemContainer.classList.remove('fade-exit-active');
+      poemContainer.classList.add('fade-enter-active');
+    }, 300);
+  }
+
+  // Actualizar botones
+  function updateNavigationButtons() {
+    prevBtn.disabled = currentIndex <= 0;
+    nextBtn.disabled = currentIndex >= poems.length - 1;
+  }
+
+  // Vista de poema
+  function showPoemView() {
+    cover.style.display = 'none';
+    indexDiv.style.display = 'block';
+    poemContainer.style.display = 'block';
+    navigation.style.display = 'block';
+  }
+
+  // Evento inicio
+  startBtn.addEventListener('click', () => {
+    buildIndex();
+    showPoem(currentIndex);
+    showPoemView();
+  });
+
+  // Navegación
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      showPoem(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < poems.length - 1) {
+      currentIndex++;
+      showPoem(currentIndex);
+    }
+  });
+</script>
+
+</body>
+</html>
